@@ -18,7 +18,7 @@ import argparse
 import os
 import re
 import struct
-import subprocess
+import shutil, subprocess
 import sys
 import tempfile
 import zipfile
@@ -53,13 +53,16 @@ def skin_refs(text, skin_dir):
         if name != "-":
             refs.add(f".rockbox/wps/{skin_dir}/{name}")
     for name in re.findall(r"%xl?\([^,()]+,([^,()]+)", text):
-        refs.add(f".rockbox/wps/{skin_dir}/{name}")
+        refs.add(name.lstrip("/") if name.startswith("/") else f".rockbox/wps/{skin_dir}/{name}")
+    # image bars: %pb(x,y,w,h,fill.bmp,...) may name the fill image with an absolute path
+    for name in re.findall(r"%p[bvLR]\([^)]*?,\s*(/?[\w./-]+\.bmp)", text):
+        refs.add(name.lstrip("/") if name.startswith("/") else f".rockbox/wps/{skin_dir}/{name}")
     for name in re.findall(r"%Fl\(\s*\d+\s*,([^,)]+)", text):
         refs.add(f".rockbox/fonts/{name.strip()}")
     return refs
 
 
-def run(target, previous=None, checkwps=None):
+def run(target, previous=None, checkwps=None, site=False):
     problems = []
     tmp = None
     if os.path.isfile(target):
@@ -121,8 +124,17 @@ def run(target, previous=None, checkwps=None):
             problems.append(f"{f}: not used by any skin or cfg")
 
     if checkwps:
+        # checkwps opens absolute image/font paths ("/.rockbox/...") on the real filesystem, so
+        # check a scratch copy whose absolute package paths point at that copy instead.
+        scratch = tempfile.TemporaryDirectory()
+        shutil.copytree(os.path.join(root, ".rockbox"), os.path.join(scratch.name, ".rockbox"))
         for f in skins + cfgs:
-            p = subprocess.run([checkwps, f], cwd=root, capture_output=True, text=True)
+            fp = os.path.join(scratch.name, f)
+            if not f.endswith(".cfg") and not site:   # cfg paths are resolved relative to the package root already
+                txt = open(fp, encoding="utf-8", errors="surrogateescape").read()
+                open(fp, "w", encoding="utf-8", errors="surrogateescape").write(
+                    txt.replace("/.rockbox/", scratch.name + "/.rockbox/"))
+            p = subprocess.run([checkwps, f], cwd=scratch.name, capture_output=True, text=True)
             if p.returncode != 0:
                 detail = " | ".join(l.strip() for l in (p.stdout + p.stderr).splitlines()
                                     if l.strip() and not l.startswith("Checking") and set(l.strip()) != {"="})
@@ -159,10 +171,12 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("target", help="theme zip, or a folder that contains .rockbox/")
     ap.add_argument("--previous", help="last released zip, for the size change")
+    ap.add_argument("--site", action="store_true",
+                    help="themes.rockbox.org upload mode: run checkwps exactly as the site does, so absolute /.rockbox/ image paths fail")
     ap.add_argument("--checkwps", default=os.environ.get("CHECKWPS"),
                     help="checkwps.hibyr1 binary (default: $CHECKWPS)")
     a = ap.parse_args()
-    sys.exit(1 if run(a.target, a.previous, a.checkwps) else 0)
+    sys.exit(1 if run(a.target, a.previous, a.checkwps, a.site) else 0)
 
 
 if __name__ == "__main__":
