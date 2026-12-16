@@ -12,7 +12,7 @@ Colours: Burgundy, Midnight Navy, Pink, Plum, Deep Teal, Charcoal, Gold and Gree
 
 ## Install
 
-1. Download [`boxify-v1.0.zip`](download/boxify-v1.0.zip) (or the latest from [Releases](../../../../releases)).
+1. Download [`boxify-v1.0.zip`](download/boxify-v1.0.zip), which has all eight colours (or the latest from [Releases](../../../../releases)). The themes.rockbox.org entry is Burgundy only ([`boxify-burgundy-v1.0.zip`](download/boxify-burgundy-v1.0.zip)), because that site takes one colour per upload.
 2. Copy the `.rockbox` folder into `/.rockbox/` on the SD card (merge folders).
 3. On the player: Settings > General Settings > Display > Touchscreen Settings > Touchscreen mode > **Point**.
 4. Settings > General Settings > Theme Settings > Browse Theme Files > pick `boxify-burgundy.cfg` (or another colour).
