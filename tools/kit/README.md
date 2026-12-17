@@ -26,3 +26,6 @@ Runtime drawing (flashing images, text cleared by a later viewport, tile-list qu
 
 ## Known findings on the 1.1 zips
 In Love and Pretty Sad each ship an unused font (`40-inlove.fnt`, `40-prettysad.fnt`). They are removed in each theme's next version, so their checks report one problem until then.
+
+## themes.rockbox.org uploads
+Run with `--site` to check a zip exactly as the site does: `checkwps` runs from the package root, so absolute `/.rockbox/...` image paths fail there (they work on the device). A zip for the site must keep each skin's images in its own `.rockbox/wps/<skin>/` folder and name them relatively; the site also accepts one `.wps`, `.sbs` and `.cfg` per upload, named after the zip.
