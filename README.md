@@ -10,6 +10,7 @@ Themes for the [Rockbox](https://www.rockbox.org) firmware, made for the HiBy R1
 | [Waveform Bot HUD](themes/waveform-bot-hud) | 1.1 | ✅ | A navy and gold sci-fi HUD with VU meters either side of the album art |
 | [Teal Vocaldroid](themes/teal-vocaldroid) | 1.1 | ✅ | A teal and pink digital-audio player with level meters beside the album art |
 | [Studio Console](themes/studio-console) | 1.1 | ✅ | A vintage recording-studio console with green glowing tiles, peak meters and a touch volume fader |
+| [Boxify](themes/boxify) | 1.0 | ✅ | Dark player in eight colours with coloured icon tiles, an album-art playback screen and a mini player on every menu |
 | [Stock Rocks](themes/stockrocks) | 1.0 | ✅ | The look of the stock player in six colours: icon tiles, rounded list cards and a cover-art playback screen that fades into a dark panel |
 
 All themes include fonts with Japanese, Chinese and Korean (CJK) glyphs, so CJK track titles, artists and file names display correctly.
