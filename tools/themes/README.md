@@ -4,7 +4,7 @@ Every theme is generated from code, and `tools/verify-rebuild.sh` proves the scr
 
 | Theme | Folder | Rebuild status |
 |---|---|---|
-| Studio Console | `studio-console/` | identical to the 1.1 zip |
+| Studio Console | `studio-console/` | identical to the 1.1 zip on Pillow 12.3.0; on the pinned Pillow 13.0.0 three files differ by rounding only (see below) |
 | Waveform Bot HUD | `waveform-bot-hud/` | identical to the 1.1 zip |
 | Teal Vocaldroid | `teal-vocaldroid/` | identical to the 1.1 zip |
 | In Love, Pretty Sad | `in-love-pretty-sad/` (one generator draws both) | both identical to their 1.1 zips |
@@ -32,7 +32,7 @@ It rebuilds each theme into a scratch folder, unzips the zip from `themes/<slug>
 4. Run the simulator check (`tools/simulator/test-theme.sh`) and a device test before publishing.
 
 ## Requirements
-Python 3 with Pillow, numpy and fontTools, pinned with hashes in `requirements.txt` (`python3 -m pip install --require-hashes -r tools/themes/requirements.txt`); Noto Sans CJK and Noto Serif CJK in `/usr/share/fonts/opentype/noto/`.
+Python 3 with Pillow 13.0.0, numpy and fontTools, pinned with hashes in `requirements.txt` (`python3 -m pip install --require-hashes -r tools/themes/requirements.txt`); Noto Sans CJK and Noto Serif CJK in `/usr/share/fonts/opentype/noto/`.
 
 The fonts must be these exact releases, or the rendered `.fnt` files differ from the shipped zips. Noto Serif CJK 2.003 changes 47 glyphs in the 40 px title fonts of In Love and Pretty Sad.
 
@@ -43,3 +43,8 @@ The fonts must be these exact releases, or the rendered `.fnt` files differ from
 | `NotoSerifCJK-SemiBold.ttc` (In Love, Pretty Sad) | 2.002 | https://raw.githubusercontent.com/notofonts/noto-cjk/Serif2.002/Serif/OTC/NotoSerifCJK-SemiBold.ttc |
 
 Check a version with `fc-query -f '%{fontversion}\n' <file>`: 2.004 prints 131334 and 2.002 prints 131203.
+
+## Pillow 13.0.0 and Studio Console
+Pillow 13.0.0 replaces 12.3.0, which has known vulnerabilities (pip-audit in Checks fails on it). Waveform Bot HUD, Teal Vocaldroid, In Love and Pretty Sad rebuild identically on 13.0.0. Studio Console needed one fix in `common/rbfont.py`: Pillow 13's Raqm layout engine fails on U+2029 in the Unifont face, so `pixel_font` falls back to the BASIC engine for such a character (same width and pixels on 12.3.0, which rebuilds identical to the 1.1 zip with this fix).
+
+On 13.0.0 the Studio Console rebuild differs from the 1.1 zip in three files, from slightly different antialiasing: `studioconsole-32.fnt` (1 byte of 730,578), `wps/studioconsole/ml.bmp` (1,768 of 10,584 pixels, by at most 6 levels in the summed RGB difference) and `wps/studioconsole/thumb.bmp` (131 of 896 pixels, by at most 3). The shipped 1.1 zip is unchanged and stays the reference; a future Studio Console release will be built on 13.0.0.
