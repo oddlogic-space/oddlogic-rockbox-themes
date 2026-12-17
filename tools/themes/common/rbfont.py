@@ -215,15 +215,22 @@ def _unifont_cmap():
 def pixel_font(path, sc, bold=True, only=None):
     """GNU Unifont JP scaled by `sc` with nearest-neighbour; bold = one-pixel double strike."""
     uni = ImageFont.truetype(UNIFONT_JP, 16)
+    # Pillow 13's Raqm engine raises "raqm_layout() failed" for U+2029; the BASIC engine gives the same width and pixels (checked on Pillow 12.3.0)
+    uni_basic = ImageFont.truetype(UNIFONT_JP, 16, layout_engine=ImageFont.Layout.BASIC)
     h = int(16 * sc)
     glyphs = {}
     maxw = 1
     codes = sorted(c for c in codes_wide() if c in _unifont_cmap())
     for c in (codes if only is None else [c for c in codes if c in only]):
         ch = chr(c)
-        cw = int(uni.getlength(ch))
+        face = uni
+        try:
+            cw = int(uni.getlength(ch))
+        except RuntimeError:
+            face = uni_basic
+            cw = int(face.getlength(ch))
         g = Image.new("L", (max(cw, 1), 16), 0)
-        ImageDraw.Draw(g).text((0, 0), ch, font=uni, fill=255)
+        ImageDraw.Draw(g).text((0, 0), ch, font=face, fill=255)
         a = np.asarray(g) > 100
         if c == 0x20:
             cw = 8
